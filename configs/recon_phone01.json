@@ -1,0 +1,50 @@
+{
+  "seed": 42,
+  "visible_xywh": [856, 0, 360, 600],
+  "sync_pairs_s": [],
+  "window_ms": 25,
+  "hop_ms": 10,
+  "band_hz": [1000, 8000],
+  "mel_bins": 64,
+  "preview_fps": 30,
+  "shaft": {
+    "search_x_px": [24, 330],
+    "clip_y_px": [150, 285],
+    "shoulder_y_px": [285, 455],
+    "body_y_px": [455, 545],
+    "left_gray": 157,
+    "right_gray": 155,
+    "recess_px": 11,
+    "width_range_px": [46, 66],
+    "max_fit_rms_px": 0.65,
+    "max_abs_slope": 0.35
+  },
+  "plane": {
+    "nominal_tip_row_px": 960,
+    "depth_row_gain": 0.30,
+    "depth_gain": 2.6,
+    "width_gain": 4.0,
+    "vertical_shear": 0.10,
+    "horizontal_shear": 0.14,
+    "smooth_ms": 18
+  },
+  "sound": {
+    "high_hz": [13200, 16000],
+    "mid_hz": [9000, 11000],
+    "broad_hz": [2000, 6500],
+    "min_high_excess_db": 4,
+    "min_mid_excess_db": 3,
+    "broad_excess_db": 6,
+    "broad_guard_ms": 140,
+    "peak_pad_ms": 40,
+    "weak_pad_ms": 40,
+    "lag_limit_ms": 180,
+    "lag_step_ms": 5
+  },
+  "fusion": {
+    "max_longitudinal_speed": 450,
+    "max_weak_speed": 320,
+    "weak_near_high_ms": 400,
+    "min_span_ms": 48
+  }
+}

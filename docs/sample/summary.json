@@ -1,0 +1,186 @@
+{
+  "recording_sha256": "25880dbc35267a6d73768d46632d928d59e995aab004ffa148f53c8841c31e8e",
+  "environment": {
+    "seed": 42,
+    "python": "3.8.0",
+    "os": "Windows-10-10.0.26100-SP0",
+    "numpy": "1.24.4",
+    "scipy": "1.10.1",
+    "opencv": "4.9.0",
+    "matplotlib": "3.7.5",
+    "device": "cpu",
+    "source_sha256": {
+      "__init__.py": "5eb75a7a19ef214a2e8c122ea227fd510061299cb5f1be8702b4eef335e1fe2a",
+      "__main__.py": "eefc1ce5d52c7063e0daa2da0ce74448c7bba5435e16d18101af619f3a6eefb8",
+      "analysis.py": "40cad74a95e30896aefac90ad85a7762c8ec7a7e3b288f537f21caa96f2a1793",
+      "annotations.py": "0506f51860d68f961cf6d0476c3d432de4a766908f7c3366e0c0ff02259af5fe",
+      "audio.py": "1115125d98c0dc94bfeb345efe5a10e1f8a8931bfc75123c1f118b9e1e1c784f",
+      "common.py": "c2e0e35d29ae9049a6bcf8565cd24d3e21bfd891121dfa8ee0bf751a130f9c20",
+      "demo.py": "de29a7dc59933a168baa2b7d19994ddda0751f3aafbf04ce4682f328358d506c",
+      "friction.py": "563e0f3df83cb8a8f068a1a9508c917b42d50354b9704bb40638ef0cd911c186",
+      "geometry.py": "c83e46e4069f3a27633812d0a3e3b743f065d0d1b1f0c06f0d209afbf31fa8b1",
+      "ink_view.py": "9f7998364f0e19d720ff5d366f071ab5eb96e374276feb4af505d1ef0604dccb",
+      "media.py": "3fde434e7fd27b6a5289e1a6f89ea9c3b5eae7db729d3eede3040180655baad3",
+      "metrics.py": "39dec164209e4937d30d18298a37d51b7952e248f3ba0dd3e4e6da20ec86fb27",
+      "plots.py": "a718dcda88b046df5e4b9b73352239c564c2c50d81dd02ee2469fd92e2515da4",
+      "reconstruct.py": "72079eac27116d125eac0ac2a2bed476f24722f1d93e138cf73cb51ad06cc236",
+      "review_video.py": "db52bc621f4de73ea32651991c33190fea494f22e15f60fb8fe2e956400d87cc",
+      "shaft.py": "f20e6b70801747f07a6bdd847ff45d79c874f9372e0e37b77c8e19b4eb3d5d55",
+      "vision.py": "abb42c622de1ba98812e364f1f66ec67500a05f36b9a00f00435d9ec0d9029c3"
+    },
+    "ffmpeg": "ffmpeg version 7.1.1-essentials_build-www.gyan.dev Copyright (c) 2000-2025 the FFmpeg developers",
+    "ffprobe": "ffprobe version 7.1.1-essentials_build-www.gyan.dev Copyright (c) 2007-2025 the FFmpeg developers"
+  },
+  "algorithm_sha256": {
+    "shaft.py": "f20e6b70801747f07a6bdd847ff45d79c874f9372e0e37b77c8e19b4eb3d5d55",
+    "friction.py": "563e0f3df83cb8a8f068a1a9508c917b42d50354b9704bb40638ef0cd911c186",
+    "reconstruct.py": "72079eac27116d125eac0ac2a2bed476f24722f1d93e138cf73cb51ad06cc236",
+    "ink_view.py": "9f7998364f0e19d720ff5d366f071ab5eb96e374276feb4af505d1ef0604dccb"
+  },
+  "config": {
+    "seed": 42,
+    "visible_xywh": [
+      856,
+      0,
+      360,
+      600
+    ],
+    "sync_pairs_s": [],
+    "window_ms": 25,
+    "hop_ms": 10,
+    "band_hz": [
+      1000,
+      8000
+    ],
+    "mel_bins": 64,
+    "preview_fps": 30,
+    "shaft": {
+      "search_x_px": [
+        24,
+        330
+      ],
+      "clip_y_px": [
+        150,
+        285
+      ],
+      "shoulder_y_px": [
+        285,
+        455
+      ],
+      "body_y_px": [
+        455,
+        545
+      ],
+      "left_gray": 157,
+      "right_gray": 155,
+      "recess_px": 11,
+      "width_range_px": [
+        46,
+        66
+      ],
+      "max_fit_rms_px": 0.65,
+      "max_abs_slope": 0.35
+    },
+    "plane": {
+      "nominal_tip_row_px": 960,
+      "depth_row_gain": 0.3,
+      "depth_gain": 2.6,
+      "width_gain": 4.0,
+      "vertical_shear": 0.1,
+      "horizontal_shear": 0.14,
+      "smooth_ms": 18
+    },
+    "sound": {
+      "high_hz": [
+        13200,
+        16000
+      ],
+      "mid_hz": [
+        9000,
+        11000
+      ],
+      "broad_hz": [
+        2000,
+        6500
+      ],
+      "min_high_excess_db": 4,
+      "min_mid_excess_db": 3,
+      "broad_excess_db": 6,
+      "broad_guard_ms": 140,
+      "peak_pad_ms": 40,
+      "weak_pad_ms": 40,
+      "lag_limit_ms": 180,
+      "lag_step_ms": 5
+    },
+    "fusion": {
+      "max_longitudinal_speed": 450,
+      "max_weak_speed": 320,
+      "weak_near_high_ms": 400,
+      "min_span_ms": 48
+    }
+  },
+  "units": "relative, uncalibrated",
+  "frames": 892,
+  "observed": 858,
+  "valid_frame_ranges_exclusive": [
+    [
+      0,
+      858
+    ]
+  ],
+  "edge_fit_rms_px_median": 0.11220236063331857,
+  "lag_ms": 65,
+  "correlation": 0.4966135215416587,
+  "zero_lag_correlation": 0.06342261224590133,
+  "half_scans": [
+    {
+      "best_lag_ms": 65,
+      "r": 0.6216611702915197
+    },
+    {
+      "best_lag_ms": 65,
+      "r": 0.3857609138001474
+    }
+  ],
+  "timing_calibrated": false,
+  "gt_metrics": null,
+  "controls": {
+    "continuous": {
+      "segments": 1,
+      "high_edges": 857,
+      "weak_edges": 0,
+      "duration_s": 28.563833333333335,
+      "length_relative": 4749.6814525458485
+    },
+    "original_pts": {
+      "segments": 43,
+      "high_edges": 136,
+      "weak_edges": 59,
+      "duration_s": 6.498911111111118,
+      "length_relative": 1162.3680390990003
+    },
+    "aligned_audio": {
+      "segments": 45,
+      "high_edges": 151,
+      "weak_edges": 92,
+      "duration_s": 8.099600000000006,
+      "length_relative": 1798.3153837652212
+    },
+    "filtered": {
+      "segments": 40,
+      "high_edges": 148,
+      "weak_edges": 48,
+      "duration_s": 6.532788888888893,
+      "length_relative": 1199.8023559943176
+    }
+  },
+  "tracking_s": 2.0172021,
+  "before_plots_s": 2.1919439,
+  "preview": {
+    "frames": 892,
+    "fps": 30,
+    "gain_db": 26.47700425662212,
+    "audio_sample_shift_ms": 65
+  },
+  "elapsed_s": 8.6751363
+}

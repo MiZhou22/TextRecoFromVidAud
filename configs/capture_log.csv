@@ -1,0 +1,4 @@
+take_id,writer_id,session_id,split,video,photo,device,camera_angle_to_paper_deg,mic_distance_cm,pen_type,pen_length_mm,marker_distances_mm,paper,rectangle_wh_mm,lighting,noise_reduction,notes
+T01,W01,S01,dev,T01/video.mp4,T01/final.jpg,,,,,,,,,,unknown,
+T02,W01,S01,holdout,T02/video.mp4,T02/final.jpg,,,,,,,,,,unknown,
+T03,W01,S01,repeat,T03/video.mp4,T03/final.jpg,,,,,,,,,,unknown,

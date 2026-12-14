@@ -1,0 +1,14 @@
+{
+  "seed": 42,
+  "visible_xywh": [866, 160, 360, 380],
+  "template_frame": 250,
+  "template_xywh": [970, 318, 136, 110],
+  "min_ncc": 0.88,
+  "sync_pairs_s": [],
+  "quiet_interval_s": null,
+  "window_ms": 25,
+  "hop_ms": 10,
+  "mel_bins": 64,
+  "band_hz": [1000, 8000],
+  "preview_fps": 30
+}

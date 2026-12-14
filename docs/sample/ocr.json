@@ -1,0 +1,98 @@
+{
+  "model": "PP-OCRv6_rec_small.onnx",
+  "model_sha256": "6f327246b50388f3c176ae304bd95767ea6dc0c9ae92153ef8cbe210b3c14884",
+  "runtime": "1.20.1",
+  "dictionary": "frequency_bigramdictionary_en_243_342.txt",
+  "dictionary_sha256": "fd892a160184101dd7ae807ac5a302d01fcea1c47304181a8ed7ed9c94545bcd",
+  "controls_sha256": "0975eecc410b750ff791b9140cb77b31b51af5b27388a24492a01c84384244bd",
+  "bounds": [
+    [
+      36,
+      119
+    ],
+    [
+      219,
+      393
+    ],
+    [
+      555,
+      796
+    ]
+  ],
+  "variants": [
+    {
+      "width_relative": 4.5,
+      "horizontal_scale": 0.75,
+      "ocr": [
+        "Llello",
+        "Wald 1",
+        "世是"
+      ],
+      "english_candidates": [
+        {
+          "text": "hello world",
+          "distance": 0.366667
+        },
+        {
+          "text": "cell wall",
+          "distance": 0.375
+        },
+        {
+          "text": "hello all",
+          "distance": 0.416667
+        }
+      ]
+    },
+    {
+      "width_relative": 3.5,
+      "horizontal_scale": 0.6,
+      "ocr": [
+        "Ltelly",
+        "Wald1",
+        "你世具"
+      ],
+      "english_candidates": [
+        {
+          "text": "cell wall",
+          "distance": 0.375
+        },
+        {
+          "text": "kelly and",
+          "distance": 0.416667
+        },
+        {
+          "text": "tell all",
+          "distance": 0.416667
+        }
+      ]
+    },
+    {
+      "width_relative": 2.5,
+      "horizontal_scale": 1.0,
+      "ocr": [
+        "Ltellz",
+        "WnCd（",
+        "证"
+      ],
+      "english_candidates": [
+        {
+          "text": "tell which",
+          "distance": 0.466667
+        },
+        {
+          "text": "literally and",
+          "distance": 0.472222
+        },
+        {
+          "text": "locally owned",
+          "distance": 0.485714
+        }
+      ]
+    }
+  ],
+  "assumptions": [
+    "two sequential lines",
+    "two English words on line one",
+    "exploratory, after inspecting this sample"
+  ]
+}
