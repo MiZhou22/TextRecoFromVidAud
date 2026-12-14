@@ -19,7 +19,7 @@ python -m unittest discover -s tests -v
 
 ### 从样片重建手写轨迹
 
-原视频未随仓库分发。以下命令仅适用于本机原片，在项目根目录运行。已有固定裁剪 `data/processed/phone01_shaft` 时，可以直接把第二条命令的输入改成该目录并跳过第一条。配置仅适用于这段视频。使用其他机位前请重新检查遮挡和标定。
+仓库中的 [pen.mp4](assets/pen.mp4) 是演示用的竖向裁剪，画面坐标与音频增益都已改变。以下命令需要本机完整原片，请从项目根目录运行。已有固定裁剪 `data/processed/phone01_shaft` 时，可以直接把第二条命令的输入改成该目录并跳过第一条。配置仅适用于这段视频。使用其他机位前请重新检查遮挡和标定。
 
 ```powershell
 python -m avhw prepare materials/VideoPlusAudio.mp4 --config configs/recon_phone01.json --out data/processed/shaft_r1

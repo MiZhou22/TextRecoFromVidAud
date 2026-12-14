@@ -13,9 +13,20 @@ async function check(page) {
   });
   await page.goto(pathToFileURL(path.resolve('docs/index.html')).href);
   const get = id => page.locator('#'+id);
+  await page.waitForFunction(()=>document.querySelector('video').readyState>=2, null, {timeout:10000});
+  const media=await get('recording').evaluate(v=>[v.videoWidth,v.videoHeight,v.duration,v.muted,v.paused]);
+  assert.deepEqual(media.slice(0,2),[504,840]);
+  assert.ok(Math.abs(media[2]-29.73)<.01);
+  assert.deepEqual(media.slice(3),[false,true]);
   for (const width of [320,390,768,1200,1440]) {
     await page.setViewportSize({width,height:840});
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), width);
+    assert.ok(await get('recording').isVisible());
+    const button=page.locator('[data-compare]:visible');
+    await button.click();
+    assert.ok(await get('comparison').isVisible());
+    assert.deepEqual(await page.locator('#comparison img').evaluateAll(images=>images.map(im=>im.naturalWidth)),[2260,2160]);
+    await get('close').click();
   }
   for (const [i,count] of [1,43,45,40].entries()) {
     await page.locator('[data-mode="'+i+'"]').click();
@@ -23,13 +34,21 @@ async function check(page) {
   }
   await get('toggle').click();
   await page.waitForFunction(() => Number(document.getElementById('scrub').value) > 0.2);
+  await get('sound').click();
+  assert.equal(await get('recording').evaluate(v=>v.muted),true);
+  await page.keyboard.press('m');
+  assert.equal(await get('recording').evaluate(v=>v.muted),false);
   await get('toggle').click();
   assert.equal(await get('toggle').getAttribute('aria-label'),'播放');
   await get('two').click();
-  await page.waitForFunction(() => Number(document.getElementById('scrub').value) > 18);
+  await page.waitForFunction(() => document.querySelector('video').currentTime > 18.5);
+  assert.ok(await page.evaluate(()=>Math.abs(document.querySelector('video').currentTime-
+    Number(document.getElementById('scrub').value))<.12));
   await get('toggle').click();
+  assert.equal(await get('recording').evaluate(v=>v.paused),true);
   await get('speed').click();
-  assert.equal(await get('speed').innerText(),'4×');
+  assert.equal(await get('speed').innerText(),'2×');
+  assert.equal(await get('recording').evaluate(v=>v.playbackRate),2);
   await seek(page,29.6);
   assert.equal(await get('slope').innerText(),'失去观测');
   await get('expandBtn').click();
@@ -59,11 +78,15 @@ async function check(page) {
   assert.ok(await get('method').isVisible());
   await page.keyboard.press('Escape');
   assert.deepEqual(errors,[]);
-  console.log('Layout, comparisons, playback, controls, export, dialogs and offline loading passed.');
+  console.log('Responsive layout, recording sync, sound controls, photo, comparisons, export and offline loading passed.');
 }
 async function seek(page,t) {
   await page.locator('#scrub').evaluate((el,time)=>{
     el.value=time;el.dispatchEvent(new Event('input'));
+  },t);
+  await page.waitForFunction(time=>{
+    const v=document.querySelector('video');
+    return !v.seeking && v.readyState>=2 && Math.abs(v.currentTime-time)<.02;
   },t);
 }
 
@@ -76,7 +99,8 @@ async function capture(page) {
   await page.waitForTimeout(150);
   let i=0;
   async function snap(count=1) {
-    const frame=await page.screenshot({clip:{x:0,y:0,width:1200,height:864}});
+    const height=await page.locator('.results').evaluate(el=>Math.ceil((el.getBoundingClientRect().bottom+10)/2)*2);
+    const frame=await page.screenshot({clip:{x:0,y:0,width:1200,height}});
     while(count--) await fs.writeFile(path.join(dir,String(i++).padStart(4,'0')+'.png'),frame);
   }
   await snap(10);

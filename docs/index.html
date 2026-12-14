@@ -15,6 +15,8 @@
 <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <symbol id="play" viewBox="0 0 24 24"><path d="M7 4 20 12 7 20Z" fill="currentColor" stroke-linejoin="round"/></symbol>
   <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5V19M16 5V19" stroke-width="4"/></symbol>
+  <symbol id="audible" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="silent" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m-6 0 6-6"/></symbol>
   <symbol id="reset" viewBox="0 0 24 24"><path d="M4 5v5h5M4 10a8 8 0 1 1 1 7M12 8v5l3 1.5"/></symbol>
   <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5v-1a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1"/></symbol>
   <symbol id="save" viewBox="0 0 24 24"><path d="M12 3V15M7 10l5 5 5-5M4 16V20H20V16"/></symbol>
@@ -45,10 +47,16 @@
   <section class="deck" id="deck" aria-label="笔迹播放器">
     <div class="stage">
       <aside class="pose">
-        <canvas id="shaft" aria-label="按视频观测绘制的笔杆示意"></canvas>
-        <div class="cap"><span class="dot"></span>笔杆姿态 <span class="dim">/ 示意</span></div>
+        <video id="recording" src="assets/pen.mp4" poster="assets/pen-poster.jpg"
+               playsinline preload="auto" aria-label="手机实拍的握笔动作和书写原声" aria-describedby="recordingDesc"></video>
+        <div class="cap"><span class="dot"></span><span id="footage">实拍</span></div>
+        <button id="sound" aria-label="静音" aria-pressed="false" title="静音 (M)"><svg><use href="#audible"/></svg></button>
         <div class="readout"><span id="slope">—</span><span id="frame">—</span></div>
       </aside>
+      <button class="paper mobilePaper" data-compare aria-label="查看纸面照片与重建对照">
+        <img src="assets/handwriting.jpg" alt="纸上两行手写原文">
+        <span>纸面照片 <svg><use href="#expand"/></svg></span>
+      </button>
       <div class="field">
         <canvas id="ink" aria-label="重建轨迹，坐标为相对单位"></canvas>
         <div class="fieldtop">
@@ -70,7 +78,7 @@
         <button id="toggle" aria-label="播放"><svg><use href="#play"/></svg></button>
         <button id="restart" title="从头重播" aria-label="从头重播"><svg><use href="#reset"/></svg></button>
         <div class="mono timer"><span id="now">00.00</span><span class="dim"> / 29.73 s</span></div>
-        <button id="speed" title="切换播放速度">2×</button>
+        <button id="speed" title="切换播放速度">1×</button>
         <div class="jump"><button id="one">第一行</button><button id="two">第二行</button>
           <button id="all">全片概览</button></div>
         <span class="lag mono" id="lag"></span>
@@ -98,6 +106,10 @@
       <div class="words" id="choice"></div>
       <button data-copy="choice" title="复制首选词组" aria-label="复制首选词组"><svg><use href="#copy"/></svg></button>
     </div>
+    <button class="paper desktopPaper" data-compare aria-label="查看纸面照片与重建对照">
+      <img src="assets/handwriting.jpg" alt="纸上两行手写原文">
+      <span>纸面照片 <svg><use href="#expand"/></svg></span>
+    </button>
   </section>
   <footer><span>单次实拍 · 轨迹未经纸面标定 · OCR 存在误读</span>
     <a href="sample/trajectory.csv" download>轨迹 CSV <svg><use href="#save"/></svg></a>
@@ -107,14 +119,15 @@
 <dialog id="popup" aria-labelledby="dialogTitle">
   <div class="dhead"><h2 id="dialogTitle"></h2><button id="close" aria-label="关闭">×</button></div>
   <div id="method">
-    <p>29.73 秒的手机录像中，858 / 892 帧能观察到笔夹和笔杆。左侧依据测得的位置、宽度和倾角绘制示意图。右侧按假设的笔尖高度外推，把运动投到相对平面。末尾 34 帧缺测，轨迹在此中断。</p>
+    <p id="recordingDesc">左上角是手机拍下的笔杆和握笔动作，能听到轻微刮擦、纸张摩擦和持续的环境声。点击播放开始试听，用扬声器按钮或 M 键静音。原录音混为单声道，试听增益为 26.5 dB。</p>
+    <p>这段录像长 29.73 秒，892 帧中有 858 帧能观测到笔夹和笔杆。算法只分析实拍画面中的上部笔杆区域，沿轴线外推笔尖位置。末尾 34 帧缺测，轨迹在此中断。</p>
     <h3>四种规则，共用一条轨迹</h3>
     <ol><li>连续轨迹连接所有可见的相邻帧，包含抬笔移动。</li>
     <li>原始时钟按音视频时间戳筛选，再排除速度异常的片段。</li>
     <li>声音筛选把取样时间后移 65 ms，暂时关掉运动筛选。</li>
     <li>联合重建同时使用时间偏移和运动筛选，保留 40 个候选段。片段数不能直接当作笔画数。</li></ol>
     <h3>下方的色带代表什么？</h3>
-    <p>青绿色和杏色分别表示 13.2–16 kHz 与 9–11 kHz 频带高于本片中位数的电平。它们是接触线索。+65 ms 来自单片内的相关性扫描，未做硬件校时。演示不包含原声和拍摄画面。</p>
+    <p>青绿色和杏色分别表示 13.2–16 kHz 与 9–11 kHz 频带高于本片中位数的电平。+65 ms 是根据这段录像的相关性估计的分析偏移，只影响取样和连线。视频和声音始终保持原始相对时序。</p>
     <p class="hint">空格播放 / 暂停　← → 跳转 1 秒　1–4 切换规则　Esc 退出</p>
   </div>
   <div id="textInfo" hidden>
@@ -125,6 +138,15 @@
     <p>仅保留英文字母后，与通用英文双词词表比较。数值是两个单词的平均归一化编辑距离，越小越接近。中文未做词典纠错。</p>
     <details><summary>查看人工核对的纸面原文</summary><p class="truth">Hello World!<br>你好，世界！</p>
       <p>这两行由参考照片人工转写。模型没有读取照片或参考文字。参数在查看材料后选择，本次结果不能用作独立盲测。</p></details>
+  </div>
+  <div id="comparison" hidden>
+    <div class="pair">
+      <figure><figcaption>纸面照片 <a href="assets/handwriting.jpg" target="_blank" rel="noopener">放大 <svg><use href="#out"/></svg></a></figcaption>
+        <img src="assets/handwriting.jpg" alt="纸面实拍，第一行 Hello World!，第二行你好，世界！"></figure>
+      <figure><figcaption>联合重建 <a href="sample/ink.png" target="_blank" rel="noopener">放大 <svg><use href="#out"/></svg></a></figcaption>
+        <img src="sample/ink.png" alt="完整的联合重建结果，部分横笔和标点缺失"></figure>
+    </div>
+    <p>照片仅供对照。右图由整段录像的笔杆运动和声音生成，未用照片配准或补笔。两图各自缩放，无法直接比较物理尺寸。</p>
   </div>
 </dialog>
 <div id="note" role="status"></div>

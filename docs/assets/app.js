@@ -8,7 +8,8 @@
   const speedSteps = [0.5, 1, 2, 4];
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const [first,second] = D.starts;
-  const state = {mode:3, time:0, overview:true, playing:false, speed:2, start:0, base:0};
+  const video = $('recording');
+  const state = {mode:3, time:0, overview:true, speed:1, playing:false, silentFallback:false};
   const times = D.frames.map(f => f[0]);
   const pts = D.frames.flatMap(f => f[1] ? [f[1].slice(-2)] : []);
   const extent = [0,1].map(j => {
@@ -28,7 +29,7 @@
 
   const surfaces = {};
   function resize() {
-    for (const id of ['ink','shaft','wave']) {
+    for (const id of ['ink','wave']) {
       const el = $(id), w=el.clientWidth, h=el.clientHeight;
       const pixel = Math.min(devicePixelRatio || 1, 2.5);
       el.width=Math.round(w*pixel); el.height=Math.round(h*pixel);
@@ -57,44 +58,9 @@
     }
   }
   function shaft(index) {
-    const {ctx:c,w,h}=surfaces.shaft;
-    if(!w || !h) return;
-    c.clearRect(0,0,w,h);
-    grid(c,w,h,18);
     const pose=D.frames[index][1];
     $('frame').textContent='F '+String(index+1).padStart(3,'0');
     $('slope').textContent=pose ? (-Math.atan(pose[2])*180/Math.PI).toFixed(1)+'°' : '失去观测';
-    if (!pose) return;
-    const [px,py,slope,width]=pose;
-    const scale=Math.min(w/D.crop[0],h/D.crop[1]);
-    const x=w/2+(px-D.crop[0]/2)*scale, y=h/2+(py-D.crop[1]/2)*scale;
-    const r=width*scale/2;
-    // The glint and clip are drawn procedurally. Only pose and width are observations.
-    c.save();c.beginPath();c.rect(0,47,w,h-88);c.clip();
-    c.translate(x,y);c.rotate(-Math.atan(slope));
-    const metal=(x0,x1,colors)=>{
-      const g=c.createLinearGradient(x0,0,x1,0);
-      colors.forEach(([t,col])=>g.addColorStop(t,col));
-      return g;
-    };
-    const bar=metal(-r,r,[[0,'#2a4249'],[.07,'#53808a'],[.18,'#76999e'],[.3,'#37505a'],[.66,'#18292f'],[.95,'#31434b'],[1,'#658288']]);
-    c.fillStyle=bar; c.fillRect(-r,-10,r*2,h);
-    const cap=1.22*r, top=-r*8.6;
-    c.fillStyle=metal(-cap,cap,[[0,'#586b72'],[.07,'#9eaeb0'],[.2,'#d5deda'],[.31,'#a9bdbf'],[.7,'#4f6069'],[.95,'#2b434b'],[1,'#506972']]);
-    c.beginPath();c.roundRect(-cap,top,cap*2,-top, r*.34);c.fill();
-    c.fillStyle='#e0eee877';c.beginPath();c.ellipse(0,top+r*.19,cap*.95,r*.19,0,0,Math.PI*2);c.fill();
-    c.fillStyle=metal(.77*cap,1.37*cap,[[0,'#1b2d39'],[.4,'#50616b'],[.55,'#bed1d0'],[.65,'#b4c7cb'],[1,'#71878b']]);
-    c.beginPath();c.roundRect(.75*cap,top+5,.62*cap,-top-9,r*.21);c.fill();
-    for(let i=0;i<3;i++) line(c,[-cap*.78,top+17+i*4],[-cap*.33,top+17+i*4],'#30414780');
-    line(c,[-r,1],[r,1],'#020c0f',2);
-    c.setLineDash([4,4]);line(c,[0,-h],[0,h],mint,1.2);c.setLineDash([]);
-    line(c,[0,top+20],[0,h],mint,1.7);c.restore();
-    line(c,[0,y],[w,y],'#9affdb45');
-    circle(c,x,y,12,'#83f7d429');circle(c,x,y,7,'#0a2b2e');circle(c,x,y,4.5,mint);
-    for(const dir of [-1,1]) {
-      const a=x+dir*(r+18);
-      line(c,[a,y-8],[a,y+8],mint);line(c,[a,y-8],[a-dir*5,y-8],mint);line(c,[a,y+8],[a-dir*5,y+8],mint);
-    }
   }
 
   // Each entry contains one source interval and five PCHIP display samples.
@@ -199,46 +165,94 @@
     $('label').textContent=modes[mode].textContent;
     $('legend').innerHTML=mode===0 ? '<i style="background:#acd4fd"></i>可见运动（含抬笔）' :
       '<i></i>高频支持<i></i>次频带支持';
-    $('lag').textContent=mode===0 ? '不使用声音' : '声音取样  '+(mode===1?'0':'+'+D.lag)+' ms';
+    $('lag').textContent=mode===0 ? '未按声音筛选' : '分析取样  '+(mode===1?'0':'+'+D.lag)+' ms';
     paint();
   }
-  let animation;
+  // The MP4 clock drives both the trace and the chart, including stalls and speed changes.
+  // A silent timer keeps the reconstruction accessible if H.264 playback is unavailable.
+  let animation, previousTick=0;
   function pause() {
     state.playing=false;
+    video.pause();
     cancelAnimationFrame(animation);
     $('toggle').querySelector('use').setAttribute('href','#play');
     $('toggle').setAttribute('aria-label','播放');
   }
-  function step(now) {
-    if(!state.playing) return;
-    state.time=clamp(state.base+(now-state.start)*state.speed/1000,0,D.end);
+  function finish() {
+    pause();
+    state.time=D.end;
     paint();
-    if(state.time>=D.end) pause();
-    else animation=requestAnimationFrame(step);
+  }
+  function step(now) {
+    if (!state.playing) return;
+    const next=state.silentFallback ? state.time+(now-previousTick)*state.speed/1000 : video.currentTime;
+    previousTick=now;
+    if(next>=D.end) return finish();
+    if(next!==state.time) {
+      state.time=next;
+      paint();
+    }
+    animation=requestAnimationFrame(step);
+  }
+  function fallback() {
+    if(state.silentFallback) return;
+    state.silentFallback=true;
+    previousTick=performance.now();
+    $('footage').textContent='静帧';
+    $('sound').hidden=true;
+    notify('实拍视频无法解码，切换到无声轨迹回放');
   }
   function play() {
-    pause();
-    if(state.time>=D.end-.001 || state.overview) state.time=0;
-    state.overview=false;state.playing=true;
-    state.start=performance.now();state.base=state.time;
+    if(state.playing) return;
+    if(state.overview || state.time>=D.end-.001) seek(0);
+    state.playing=true;
+    previousTick=performance.now();
     $('toggle').querySelector('use').setAttribute('href','#pause');
     $('toggle').setAttribute('aria-label','暂停');
+    if(!state.silentFallback) {
+      video.playbackRate=state.speed;
+      video.play().catch(error=>{
+        if(!state.playing || error.name==='AbortError') return;
+        if(error.name==='NotAllowedError') {
+          pause();
+          notify('请允许浏览器播放声音，或先静音再播放');
+        } else fallback();
+      });
+    }
     animation=requestAnimationFrame(step);
   }
   function seek(t,resume=false) {
-    pause();state.overview=false;state.time=clamp(t,0,D.end);paint();
+    pause();state.overview=false;state.time=clamp(t,0,D.end);
+    if(!state.silentFallback) video.currentTime=state.time;
+    paint();
     if(resume && state.time < D.end-.001) play();
   }
+  function mute() {
+    if(state.silentFallback) return;
+    video.muted=!video.muted;
+    $('sound').querySelector('use').setAttribute('href',video.muted?'#silent':'#audible');
+    const label=video.muted?'打开原声':'静音';
+    $('sound').setAttribute('aria-label',label);
+    $('sound').setAttribute('aria-pressed',String(video.muted));
+    $('sound').title=label+' (M)';
+  }
   const toggle=()=>state.playing ? pause() : play();
+  video.addEventListener('ended',finish);
+  video.addEventListener('error',fallback);
+  video.addEventListener('pause',()=>{
+    if (state.playing && video.paused && !video.ended && !state.silentFallback) pause();
+  });
+  video.onclick=toggle;
+  $('sound').onclick=mute;
   $('toggle').onclick=toggle;
   $('restart').onclick=()=>seek(0,true);
-  $('all').onclick=()=>{pause();state.time=0;state.overview=true;paint();};
+  $('all').onclick=()=>{seek(0);state.overview=true;paint();};
   $('one').onclick=()=>seek(times[first]-.18,true);
   $('two').onclick=()=>seek(times[second]-.18,true);
   $('speed').onclick=()=>{
     state.speed=speedSteps[(speedSteps.indexOf(state.speed)+1)%speedSteps.length];
     $('speed').textContent=state.speed+'×';
-    if(state.playing) play();
+    video.playbackRate=state.speed;
   };
   $('scrub').max=D.end;
   $('scrub').oninput=e=>seek(+e.target.value);
@@ -247,6 +261,7 @@
   document.addEventListener('keydown',event=>{
     if ($('popup').open || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key==='Escape') {document.body.classList.remove('zoom');resize();}
+    if (event.key.toLowerCase()==='m') mute();
     if (event.key===' ' && event.target.tagName!=='BUTTON') {event.preventDefault();toggle();}
     if (event.key==='ArrowLeft' || event.key==='ArrowRight') {
       event.preventDefault();seek(state.time+(event.key==='ArrowLeft'?-1:1),state.playing);
@@ -287,14 +302,17 @@
     }
   }
   $('ranks').textContent=candidates.map(c=>c.text+'  '+c.distance.toFixed(4)).join('   ·   ');
-  function dialog(ocr) {
+  function dialog(section) {
     pause();
-    $('dialogTitle').textContent=ocr?'文字识别与参考':'实验说明';
-    $('method').hidden=ocr;$('textInfo').hidden=!ocr;
+    const titles={method:'实验说明',textInfo:'文字识别与参考',comparison:'纸面照片与重建对照'};
+    $('dialogTitle').textContent=titles[section];
+    for (const id of Object.keys(titles)) $(id).hidden=id!==section;
+    $('popup').classList.toggle('compareDialog',section==='comparison');
     $('popup').showModal();
   }
-  $('explain').onclick=()=>dialog(false);
-  $('details').onclick=()=>dialog(true);
+  $('explain').onclick=()=>dialog('method');
+  $('details').onclick=()=>dialog('textInfo');
+  document.querySelectorAll('[data-compare]').forEach(b=>b.onclick=()=>dialog('comparison'));
   $('close').onclick=()=>$('popup').close();
   let timer;
   function notify(message) {
@@ -313,4 +331,5 @@
   });
   new ResizeObserver(resize).observe($('deck'));
   resize();setMode(3);
+  if(video.error) fallback();
 })();

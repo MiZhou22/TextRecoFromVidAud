@@ -16,6 +16,9 @@ Thumbs.db
 *.jpg
 *.jpeg
 *.mkv
+!/docs/assets/pen.mp4
+!/docs/assets/pen-poster.jpg
+!/docs/assets/handwriting.jpg
 *.key
 *.pem
 __pycache__/

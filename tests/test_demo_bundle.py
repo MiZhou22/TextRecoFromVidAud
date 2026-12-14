@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from avhw.common import read_json, sha256
+from avhw.media import decode_audio, probe
 from avhw.recognize import greedy_ctc, split_blocks
 from tools.build_demo import pack
 
@@ -41,6 +42,23 @@ class TextTest(unittest.TestCase):
 
 
 class DemoTest(unittest.TestCase):
+    def test_recording_uses_the_trajectory_clock(self):
+        clip = ROOT / "docs/assets/pen.mp4"
+        times, meta = probe(clip)
+        with np.load(SAMPLE / "controls.npz", allow_pickle=False) as data:
+            np.testing.assert_allclose(times, data["video_s"], atol=1/90000, rtol=0)
+        self.assertEqual(meta["display_wh"], [504, 840])
+        self.assertEqual((meta["fs_hz"], meta["channels"]), (48000, 1))
+        pcm = decode_audio(clip, meta)
+        self.assertTrue(0.01 < np.max(np.abs(pcm)) < 1)
+        self.assertAlmostEqual(len(pcm)/meta["fs_hz"], times[-1], delta=.1)
+
+    def test_page_photo_and_poster(self):
+        for name in ("handwriting.jpg", "pen-poster.jpg"):
+            jpeg = (ROOT / "docs/assets" / name).read_bytes()
+            self.assertTrue(jpeg.startswith(b"\xff\xd8"))
+            self.assertNotIn(b"Exif\x00\x00", jpeg)
+
     def test_public_data_and_replay(self):
         packaged = (ROOT / "docs/assets/sample.js").read_text(encoding="utf-8")
         payload = json.loads(packaged.split("window.INK_DATA=", 1)[1].strip().rstrip(";"))
